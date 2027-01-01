@@ -1,7 +1,7 @@
 name: Build LivingCam APK
 
 on:
-  workflow_dispatch: # Agar bisa dijalankan manual dengan 1 klik tombol
+  workflow_dispatch:
   push:
     branches: [ "main", "master" ]
 
@@ -22,16 +22,18 @@ jobs:
       - name: Siapkan Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.24.0'
+          flutter-version: '3.27.4'
           channel: 'stable'
 
       - name: Buat struktur Android otomatis
         run: flutter create --org com.livingcam --project-name livingcam .
 
-      - name: Aktifkan Izin Jaringan & Cleartext (RTSP LAN)
+      - name: Update Versi Kotlin & Izin Jaringan (RTSP LAN)
         run: |
+          # Naikkan versi Kotlin di settings.gradle (Flutter 3.19+)
+          sed -i 's/id "org.jetbrains.kotlin.android" version "[^"]*"/id "org.jetbrains.kotlin.android" version "2.1.0"/g' android/settings.gradle || true
+          # Aktifkan Cleartext Traffic untuk RTSP IP Lokal
           sed -i 's/<application/<application android:usesCleartextTraffic="true"/g' android/app/src/main/AndroidManifest.xml
-          sed -i 's/<manifest /<manifest xmlns:android="http:\/\/schemas.android.com\/apk\/res\/android" /g' android/app/src/main/AndroidManifest.xml || true
 
       - name: Install library
         run: flutter pub get
@@ -44,4 +46,3 @@ jobs:
         with:
           name: LivingCam-APK
           path: build/app/outputs/flutter-apk/app-release.apk
-          
