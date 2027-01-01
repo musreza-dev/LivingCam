@@ -14,7 +14,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Siapkan Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: 'zulu'
           java-version: '17'
@@ -28,10 +28,12 @@ jobs:
       - name: Buat struktur Android otomatis
         run: flutter create --org com.livingcam --project-name livingcam .
 
-      - name: Update Versi Kotlin & Izin Jaringan (RTSP LAN)
+      - name: Update Versi Kotlin, AGP 8.3.0 & Izin Jaringan (RTSP LAN)
         run: |
-          # Naikkan versi Kotlin di settings.gradle (Flutter 3.19+)
+          # Naikkan versi Kotlin di settings.gradle
           sed -i 's/id "org.jetbrains.kotlin.android" version "[^"]*"/id "org.jetbrains.kotlin.android" version "2.1.0"/g' android/settings.gradle || true
+          # Naikkan versi Android Gradle Plugin (AGP) ke 8.3.0 agar kompatibel dengan androidx.webkit
+          sed -i 's/id "com.android.application" version "[^"]*"/id "com.android.application" version "8.3.0"/g' android/settings.gradle || true
           # Aktifkan Cleartext Traffic untuk RTSP IP Lokal
           sed -i 's/<application/<application android:usesCleartextTraffic="true"/g' android/app/src/main/AndroidManifest.xml
 
