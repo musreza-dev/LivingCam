@@ -1,0 +1,47 @@
+name: Build LivingCam APK
+
+on:
+  workflow_dispatch: # Agar bisa dijalankan manual dengan 1 klik tombol
+  push:
+    branches: [ "main", "master" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Ambil kode proyek
+        uses: actions/checkout@v4
+
+      - name: Siapkan Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Siapkan Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.0'
+          channel: 'stable'
+
+      - name: Buat struktur Android otomatis
+        run: flutter create --org com.livingcam --project-name livingcam .
+
+      - name: Aktifkan Izin Jaringan & Cleartext (RTSP LAN)
+        run: |
+          sed -i 's/<application/<application android:usesCleartextTraffic="true"/g' android/app/src/main/AndroidManifest.xml
+          sed -i 's/<manifest /<manifest xmlns:android="http:\/\/schemas.android.com\/apk\/res\/android" /g' android/app/src/main/AndroidManifest.xml || true
+
+      - name: Install library
+        run: flutter pub get
+
+      - name: Build APK Release
+        run: flutter build apk --release
+
+      - name: Upload File APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: LivingCam-APK
+          path: build/app/outputs/flutter-apk/app-release.apk
+          
