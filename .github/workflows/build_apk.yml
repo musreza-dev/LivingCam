@@ -28,10 +28,10 @@ jobs:
       - name: Buat struktur Android otomatis
         run: flutter create --org com.livingcam --project-name livingcam .
 
-      - name: Update Versi Kotlin, AGP 8.3.0, Gradle 8.4 & Izin Jaringan
+      - name: Update Versi Kotlin 1.9.24, AGP 8.3.0, Gradle 8.4 & Izin Jaringan
         run: |
-          # Naikkan versi Kotlin di settings.gradle
-          sed -i 's/id "org.jetbrains.kotlin.android" version "[^"]*"/id "org.jetbrains.kotlin.android" version "2.1.0"/g' android/settings.gradle || true
+          # Set versi Kotlin ke 1.9.24 agar kompatibel dengan R8 di AGP 8.3.0
+          sed -i 's/id "org.jetbrains.kotlin.android" version "[^"]*"/id "org.jetbrains.kotlin.android" version "1.9.24"/g' android/settings.gradle || true
           # Naikkan versi Android Gradle Plugin (AGP) ke 8.3.0
           sed -i 's/id "com.android.application" version "[^"]*"/id "com.android.application" version "8.3.0"/g' android/settings.gradle || true
           # Naikkan Gradle Wrapper ke 8.4 agar cocok dengan AGP 8.3.0
@@ -51,4 +51,3 @@ jobs:
         with:
           name: LivingCam-APK
           path: build/app/outputs/flutter-apk/app-release.apk
-
